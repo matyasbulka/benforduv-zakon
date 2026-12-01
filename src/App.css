@@ -1,3 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet');
+body {
+    font-family: "Fira Code", monospace;
+}
+h1 {
+    font-family: inherit;
+    color: #76528b;
+    font-size: 32px;
+    margin: 0 0 30px;
+}
+input, select, button, textarea {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 12px;
+    border: 1px solid #CBCE91;
+    border-radius: 5px;
+}
+input, select, textarea {
+    background: none;
+    color: #333;
+}
+textarea {
+    min-height: 100px;
+    margin-bottom: 20px;
+}
+select {
+    color: #76528B;
+    margin-bottom: 40px;
+}
+input[type="file"]{
+    width: 100%;
+    padding: 10px 0px;
+    margin-bottom: 20px;
+    cursor: pointer;
+}
+
+/*
+https://stackoverflow.com/questions/26895125/how-to-hide-default-choose-file-button
+*/
+::-webkit-file-upload-button {
+    color: #76528b;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+button {
+    background-color: #76528B;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
