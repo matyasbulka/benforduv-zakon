@@ -12,12 +12,14 @@ export type BenfordData = {
   expected: number
 }
 
+type CsvRow = Record<string, string>;
+
 function App() {
-  const [file, setFile] = useState(null);
-  const [data, setData] = useState([]);
+  const [file, setFile] = useState<File | null>(null); // https://stackoverflow.com/questions/71471072/argument-of-type-file-is-not-assignable-to-parameter-of-type-setstateactions
+  const [data, setData] = useState<CsvRow[]>([]);
   const [benfordData, setBenfordData] = useState<BenfordData[]>([]);
   const [csvInput, setCsvInput] = useState("");
-  const [fields, setFields] = useState([]);
+  const [fields, setFields] = useState<string[]>([]);
   const [selectedField, setSelectedField] = useState("");
 
 
@@ -30,22 +32,22 @@ function App() {
     }
     console.log(input);
 
-    Papa.parse(input, {
+    Papa.parse<CsvRow>(input, {
       delimiter: ",",
       header: true,
       skipEmptyLines: true,
-      complete: function (results) {
+      complete: function (results : Papa.ParseResult<CsvRow>) {
         console.log("Parsed: ", results.data);
         console.log("Fields: ", results.meta.fields);
         setData(results.data);
-        setFields(results.meta.fields);
-        setSelectedField(results.meta.fields[0]);
+        setFields(results.meta.fields ?? []);
+        setSelectedField(results.meta.fields?.[0] ?? "");
       },
     });
 
   }
 
-  function CalculateFrequency(data, key) {
+  function CalculateFrequency(data : CsvRow[], key : string) {
 
     const frequency = Array(10).fill(0);
     let total = 0;
@@ -93,7 +95,7 @@ function App() {
       <input
         type="file"
         id="csvInput"
-        onChange={(e) => setFile(e.target.files[0])}
+        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         accept=".csv"
         placeholder="nahrajte CSV soubor"
       />
