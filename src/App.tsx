@@ -1,50 +1,126 @@
-import Papa from 'papaparse'
-import { useState } from 'react'
-import './App.css'
+import Papa from "papaparse";
+import { useEffect, useState } from "react";
+import "./App.css";
+import BarChartComponent from "./components/BarChart";
+
+
+
+export type BenfordData = {
+  digit: number,
+  count: number,
+  observed: number,
+  expected: number
+}
 
 function App() {
-
   const [file, setFile] = useState(null);
   const [data, setData] = useState([]);
-
-/*
-  fileInput.addEventListener('change', async (event) => {
-    const target = event.currentTarget as HTMLInputElement;
-    const file = target.files[0]
-  })
-*/
+  const [benfordData, setBenfordData] = useState<BenfordData[]>([]);
+  const [csvInput, setCsvInput] = useState("");
+  const [fields, setFields] = useState([]);
+  const [selectedField, setSelectedField] = useState("");
 
 
 
-
-  async function Analyze() {
-
-    if(!file)
-    {
+  function CalculateBenford() {
+    const input = csvInput.trim() || file;
+    if (!input) {
       alert("please isert a csv file first");
       return;
     }
-    console.log(file);
+    console.log(input);
 
-
-    //Doesn't return anything. Results are provided asynchronously to a callback function.
-    Papa.parse(file, {
-      delimiter: ",", 
+    Papa.parse(input, {
+      delimiter: ",",
       header: true,
-      complete: function(results) {
+      skipEmptyLines: true,
+      complete: function (results) {
+        console.log("Parsed: ", results.data);
+        console.log("Fields: ", results.meta.fields);
         setData(results.data);
-        console.log(results); 
-      }
+        setFields(results.meta.fields);
+        setSelectedField(results.meta.fields[0]);
+      },
     });
+
   }
-  
+
+  function CalculateFrequency(data, key) {
+
+    const frequency = Array(10).fill(0);
+    let total = 0;
+
+    data.forEach(function (item) {
+      const value = Number(item[key]);
+
+      if (!Number.isFinite(value)) {
+        return;
+      }
+      const digit = Number(Math.abs(value).toExponential()[0]);
+
+      frequency[digit]++;
+      total++;
+
+
+    });
+
+
+    const result: BenfordData[] = [];
+
+    for (let i = 1; i <= 9; i++) {
+      const digit = i;
+      const count = frequency[i];
+      result.push({
+        digit: digit,
+        count: count,
+        observed: (count / total) * 100,
+        expected: Math.log10(1 + (1/digit)) * 100
+      });
+    }
+
+    return result;
+  }
+
+  useEffect(() => {
+    const result = CalculateFrequency(data, selectedField);
+    console.log("Calculated: ", result);
+    setBenfordData(result);
+  }, [data, selectedField]);
   return (
     <>
-      <input type="file" id='csvInput' onChange={e => setFile(e.target.files[0])} accept='.csv' placeholder='nahrajte CSV soubor'/>
-      <input type="text" placeholder='zadejte data v CSV formatu'/>
-      <button type='submit' onClick={Analyze}>Analyze</button>
+      <h1>Benford's law</h1>
+
+      <input
+        type="file"
+        id="csvInput"
+        onChange={(e) => setFile(e.target.files[0])}
+        accept=".csv"
+        placeholder="nahrajte CSV soubor"
+      />
+      <br></br>
+      <br></br>
+      <textarea value={csvInput} onChange={(e) => setCsvInput(e.target.value)} placeholder="zadejte data v CSV formatu" rows={8} />
+      <button type="submit" onClick={CalculateBenford}>
+        Calculate
+      </button>
+
+      <br></br>
+      <br></br>
+      <label>select a field: </label>
+      <select
+        value={selectedField}
+        onChange={(e) => setSelectedField(e.target.value)}
+      >
+        {fields.map((field) => (
+          <option key={field} value={field}>{field}</option>
+        ))}
+      </select>
+
+      <BarChartComponent
+        data={benfordData}
+      ></BarChartComponent>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
